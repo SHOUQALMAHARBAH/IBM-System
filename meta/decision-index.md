@@ -1,8 +1,8 @@
 # The decision index — فهرسُ قراراتِ المالكة
 
-**١٢٤ قراراً. كلُّ رقمٍ مذكورٍ في الكودِ له سطرٌ هنا وملفٌّ في `docs/`.**
+**١٢٥ قراراً. كلُّ رقمٍ مذكورٍ في الكودِ له سطرٌ هنا وملفٌّ في `docs/`.**
 
-**124 decisions. Every decision number cited anywhere in the code has a row here and a file in `docs/`.**
+**125 decisions. Every decision number cited anywhere in the code has a row here and a file in `docs/`.**
 
 > **ليش هذا الملفُّ موجود.** في الكودِ مكتوبٌ «قرارُ المالكةِ ٤٨» في ٧٤ موضعاً — **ومن غيرِ هذا الفهرسِ ما في طريقةٌ تعرف شو هو القرارُ ٤٨ إلّا أن تسألَها.** وقاعدتُها: *«ما بدي حد يرجعلي»*. **فهذا الفهرسُ هو البديلُ عن سؤالِها.**
 >
@@ -153,6 +153,7 @@
 | **١٩٤** | **«ثماني عشرة عملية» و«(اعتمد مراجعته)» كلام الإدارة مؤكَّد؛ والأسماء العربية لحسابات `sample.` يكتبها المهندس (القرار ١٩١)؛ والإدارة تصفّر وتزرع الآن، ورسالة ٦٩ تزرع الصفوف الباقية فوق القاعدة الجديدة بلا تصفير ثانٍ.** | [`decision-194-owner-words-and-sample-names.md`](../../docs/decision-194-owner-words-and-sample-names.md) |  |
 | **١٩٥** | **كل شاشات النظام تُعاد صياغتها على أربعة قوالب وافقت عليها الإدارة (قائمة · ملف سجل · لوحة · إعدادات) وشاشة دخول متحرّكة، وتُصلَح عيوب المشية، ويُزرَع النظام ببيانات لكل مرحلة وحالة، ويدخل معها مديول ب؛ في رسالة واحدة مقسومة أقساماً يعمل بها المهندس بالترتيب حتى آخرها، ويُصلح ما يراه في الطريق بالمبدأ نفسه بلا سؤال.** | [`decision-195-redesign-from-the-walk.md`](../../docs/decision-195-redesign-from-the-walk.md) |  |
 | **١٩٦** | **Grant `consent-text.publish` to the office administrator role in the two demo offices' seed only (the `customer.owner.transfer` precedent). No real office, no other role.** | [`decision-196-consent-text-publish-in-the-demo-offices.md`](../../docs/decision-196-consent-text-publish-in-the-demo-offices.md) |  |
+| **١٩٧** | **Message 71 is worked as a PLAN: seventeen numbered items in a fixed order, kept in the repository with a gate over it, every one taken to done — and «reported rather than built» is not an allowed end state for any of them.** | [`decision-197-message-71-plan.md`](../../docs/decision-197-message-71-plan.md) |  |
 
 ## الأربعةُ المعلَّمةُ «قُرِّر ولم يُبنَ» — وهذا مقصودٌ لا نقص
 
