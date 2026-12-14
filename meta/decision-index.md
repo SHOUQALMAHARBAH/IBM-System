@@ -1,8 +1,8 @@
 # The decision index — فهرسُ قراراتِ المالكة
 
-**١٢٧ قراراً. كلُّ رقمٍ مذكورٍ في الكودِ له سطرٌ هنا وملفٌّ في `docs/`.**
+**١٢٩ قراراً. كلُّ رقمٍ مذكورٍ في الكودِ له سطرٌ هنا وملفٌّ في `docs/`.**
 
-**127 decisions. Every decision number cited anywhere in the code has a row here and a file in `docs/`.**
+**129 decisions. Every decision number cited anywhere in the code has a row here and a file in `docs/`.**
 
 > **ليش هذا الملفُّ موجود.** في الكودِ مكتوبٌ «قرارُ المالكةِ ٤٨» في ٧٤ موضعاً — **ومن غيرِ هذا الفهرسِ ما في طريقةٌ تعرف شو هو القرارُ ٤٨ إلّا أن تسألَها.** وقاعدتُها: *«ما بدي حد يرجعلي»*. **فهذا الفهرسُ هو البديلُ عن سؤالِها.**
 >
@@ -156,6 +156,8 @@
 | **١٩٧** | **Message 71 is worked as a PLAN: seventeen numbered items in a fixed order, kept in the repository with a gate over it, every one taken to done — and «reported rather than built» is not an allowed end state for any of them.** | [`decision-197-message-71-plan.md`](../../docs/decision-197-message-71-plan.md) |  |
 | **١٩٨** | النظام يبقى يرفض فاتورة تاريخ استحقاقها مضى. بيانات العرض تزرع فواتير تستحقّ خلال ١–٧ أيام، فيمتلئ أول عمود تأخّر خلال أيام والباقي مع الوقت. وإدخال الفواتير القديمة (رصيد افتتاحي) لمديول ٧. | [`decision-198-overdue-fills-with-time.md`](../../docs/decision-198-overdue-fills-with-time.md) |  |
 | **١٩٩** | لا شاشة تُحسَب منجزة بفحص المهندس وحده؛ تُحسَب حين يفتحها التنسيق في متصفّح الإدارة ويطابقها باللوحة المرسومة، والمهندس يرفق صورة لكل شاشة في تقريره. | [`decision-199-done-means-seen.md`](../../docs/decision-199-done-means-seen.md) |  |
+| **٢٠٠** | كل مكتب وكل شركة تأمين يحدّد أيام عطلته الأسبوعية وتُحسَب أيام عمله منها؛ العُطل الرسمية الثابتة نضعها نحن، والمتغيّرة والخاصة يضعها المكتب؛ وعطلة يعلنها المكتب تمدّ المهلة القانونية، فيسجّلها النظام ويكتبها بجانب الموعد ولا يمنع. | [`decision-200-each-organisation-sets-its-own-days.md`](../../docs/decision-200-each-organisation-sets-its-own-days.md) |  |
+| **٢٠١** | المهندس يُنهي كل بنود الرسالة؛ وإن وجد شيئاً ناقصاً يعرقل بنداً بناه هو ثم أكمل البند، ولو كبر الشغل، بأتقن شكل. | [`decision-201-finish-everything-build-what-blocks.md`](../../docs/decision-201-finish-everything-build-what-blocks.md) |  |
 
 ## الأربعةُ المعلَّمةُ «قُرِّر ولم يُبنَ» — وهذا مقصودٌ لا نقص
 
