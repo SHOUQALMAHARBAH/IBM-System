@@ -1,6 +1,21 @@
 # Finance lifecycle
 
 **Last verified:** 2026-09-03 · **Owner:** shouq
+**Corrected 2026-12-28 (module 7, owner decision 225):** the sections on the
+invoice, the receipt, the remittance and the insurer statement.
+
+> 🔴 **GROSS, NEVER NET (decision 225).** The commission is not subtracted from
+> an invoice, a remittance, an insurer's account or a bank match. Premium 1,000
+> and commission 120 are **two movements**; no column, screen or total holds 880.
+> Until module 7 this file taught `premiumAmount − commissionDeducted` in four
+> places, and the code did it. The database now refuses a net total
+> (`Invoice_total_is_gross`).
+>
+> **And the line is the INSTALMENT, not the invoice.** Every receipt, remittance
+> and statement line hangs on an `InvoiceInstalment`; an invoice paid at once has
+> one. Where a paragraph below says "one receipt per invoice", read "per
+> instalment, and part payments are allowed". Nothing is sent to the insurer
+> until an instalment is collected **in full**.
 
 ## What this is
 
@@ -28,8 +43,8 @@ Invoice
   premiumAmount: Decimal(18,3)           # carried from Policy.issuedPremium
   taxAmount: Decimal(18,3)               # Finance input
   feesAmount: Decimal(18,3)              # Finance input, default 0
-  commissionDeducted: Decimal(18,3)      # premiumAmount x commissionRatePercent, computed
-  totalAmount: Decimal(18,3)             # ALWAYS premiumAmount + taxAmount + feesAmount − commissionDeducted, computed
+  commissionAmount: Decimal(18,3)        # premiumAmount x commissionRatePercent, computed, kept BESIDE the figures
+  totalAmount: Decimal(18,3)             # ALWAYS premiumAmount + taxAmount + feesAmount — the commission is NOT in it
   currency: string                       # carried from the policy
   dueDate: DateTime
   status: InvoiceStatus                  # INVOICED (#31 creates here) → COLLECTED → RECONCILED → REMITTED, + EXCEPTION_RAISED/RESOLVED (#32/#39)
@@ -38,14 +53,15 @@ Invoice is a WorkflowTransitionService entity (WORKFLOW_TRANSITIONS.Invoice).
 #31 CREATES it at the schema @default(INVOICED) — no status write. #32 drives
 every subsequent hop through the engine.
 
-Receipt        n..1 Invoice   # #32 records exactly one, for the full total
-  amount: Decimal(18,3)       # MUST equal Invoice.totalAmount
+InvoiceInstalment n..1 Invoice  # dueDate, collectedAt, remittedAt; the parts come to the invoice to the fils
+Receipt        n..1 InvoiceInstalment   # never more than what is left on it
+  amount: Decimal(18,3)
   method: string?             # bank_transfer | cheque | card | cash
   paymentChannelId: string?  # #38 — the approved customer PaymentChannel (optional); derives `method`
   receivedAt: DateTime
-Remittance      1..1 Receipt  # receiptId @unique
+Remittance      1..1 InvoiceInstalment  # only when the instalment is collected in full
   insurerId: string           # from Policy.insurerId
-  amount: Decimal(18,3)       # ALWAYS premiumAmount − commissionDeducted, computed
+  amount: Decimal(18,3)       # the instalment's share of the WHOLE premium, computed
   paymentChannelId: string?  # #38 — the approved insurer PaymentChannel (optional)
   remittedAt: DateTime?
 ClientFundsLedgerEntry  n..1 Customer   # Part 7.3 — one per money movement
@@ -84,24 +100,24 @@ variance job + investigate/close path.
 ## The rules that aren't obvious
 
 *(All of Process 31 below is `ibms-app` product decisions filed via `/brain-gap`
-at Part C #31 — Part 3.6 says "premium + tax + fees, net of commission, with a
-due date" and nothing more precise.)*
+at Part C #31. Part 3.6 says "premium + tax + fees, net of commission, with a
+due date"; decision 225 overrules its "net of commission".)*
 
 - **`premiumAmount` is carried from `Policy.issuedPremium`, never an input.** A
   policy with no `issuedPremium` yet (not issued past Process 19) → **422**; you
   cannot bill a premium that has not been bound. Same "carried, never re-typed"
   rule as #28's `estimatedLoss`.
-- **`commissionDeducted` is auto-derived** — `premiumAmount × commissionRatePercent`,
+- **`commissionAmount` is auto-derived** — `premiumAmount × commissionRatePercent`,
   where the rate is the one the policy was **placed at**:
   `Recommendation.recommendedQuotation.commissionRatePercent` for the policy's
   Opportunity (the same lookup #22's `commissionRateFor` uses). A policy whose
-  quotation captured **no** rate cannot be billed net of commission → **422**
+  quotation captured **no** rate cannot be billed → **422**
   ("capture the rate on the quotation first"). It is not a client input and not
   a stored `Policy` field. When Process 35 (`CommissionAgreement`) is built it
   will supply this rate from the governed table instead of the quotation.
-- **`totalAmount` is ALWAYS `premiumAmount + taxAmount + feesAmount −
-  commissionDeducted`, computed server-side** (`addMoney` then `subtractMoney`,
-  every step through `money.util.ts`). The DTO does **not** accept a
+- **`totalAmount` is ALWAYS `premiumAmount + taxAmount + feesAmount`, computed
+  server-side** (every step through `money.util.ts`), and the database refuses
+  any other. The DTO does **not** accept a
   `totalAmount` field — a caller-supplied total is what lets the figures
   silently disagree (the #28 `netSettlement` lesson).
 - **`taxAmount` and `feesAmount` are the only money inputs.** There is no
@@ -165,9 +181,8 @@ Remittance cycle".)*
   call — never a stored snapshot (the #16 "re-check the gate at the decision
   point" rule). A mismatch is a 422; an already-`RECONCILED` / `REMITTED`
   invoice is an idempotent 200.
-- **The remittance is `premiumAmount − commissionDeducted`, computed server-
-  side** (`subtractMoney`, `>= 0` since #31 bounds commission ≤ premium). Tax
-  and fees stay with the broker (to the tax authority / retained — out of #32
+- **The remittance is the whole premium, computed server-side** — by instalment,
+  each its own share. Tax and fees stay with the broker (to the tax authority / retained — out of #32
   scope). `insurerId` comes from `Policy.insurerId`; a non-policy invoice
   (`policyId IS NULL`) → 422. The figures are fully deterministic, so a
   re-`POST` is an idempotent no-op — a stored `Remittance` whose amount /
@@ -258,8 +273,8 @@ Remittance cycle".)*
   money that belongs to the insurer (Part 7.3). It is **not** read from a
   `Remittance` row — #32 only creates a `Remittance` *after* the transfer, and
   always stamps `remittedAt`, so a `Remittance` row means *settled*.
-- **The amount owed per invoice is `premiumAmount − commissionDeducted`** —
-  `computeRemittanceAmount`, exactly #32's `Remittance.amount` and what the
+- **The amount owed per instalment is its share of the whole premium** —
+  `computeRemittanceAmount`, which takes the premium and nothing else; exactly #32's `Remittance.amount` and what the
   eventual `Remittance` will carry (tax + fees stay with the broker). Derived
   in the pure builder, never re-typed. The **remitted** side is straight from
   the `Remittance.amount`s.
@@ -328,7 +343,7 @@ logged approval".)*
   governed figure resumes (200), a *different* governed figure (the rate table
   changed after the entry was recorded) → **409** ("recorded once — a
   correction is a manual override"); an already-overridden entry always
-  resumes. `#31`'s `commissionDeducted` (the client-facing invoice figure) is
+  resumes. `#31`'s `commissionAmount` (kept beside the invoice's figures) is
   **NOT** rewired to this table — it stays on the placed-quotation rate; the
   `CommissionLedgerEntry` is the broker's governed commission-earned record
   (reconciling the two is a later concern).
@@ -528,9 +543,8 @@ the exact variance amount, never silently written off or rounded away".)*
   over a batch of insurer-statement lines: `{ lines: [{ invoiceId,
   insurerStatementAmount }, …] }`. There is **no `InsurerStatement` model** —
   the statement figures are the request input (a "job that takes the statement
-  and compares"). Per line: `brokerRecordAmount = premiumAmount −
-  commissionDeducted` (`computeRemittanceAmount` — the net the insurer expects,
-  == #32's `Remittance.amount`); `varianceAmount = computeVariance(statement,
+  and compares"). Per line: `brokerRecordAmount` = the instalment's share of the
+  whole premium (`computeRemittanceAmount`, == #32's `Remittance.amount`); `varianceAmount = computeVariance(statement,
   broker) = subtractMoney(statement, broker)`, **exact, can be ±**. Cap
   `RECON_DETECT_MAX_LINES = 500` (drafted); a duplicate `invoiceId` in the
   batch → 422; an unknown / non-policy invoice is **flagged per-line**

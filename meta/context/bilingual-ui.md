@@ -41,7 +41,7 @@ on `PolicyService`; the first item #7 document to render the `limits`/
 decision) PLUS invoice (the fifth document type — the FIRST with a flat,
 book-wide `client-accounting.read` visibility permission rather than a
 scoped one, so no `getByIdWithCustomer()`-style helper was needed;
-deliberately excludes `commissionDeducted`/`netRemittance`/the insurer
+deliberately excludes `commissionAmount`/`netRemittance`/the insurer
 `Remittance` leg, a user-confirmed content decision) PLUS certificate of
 insurance (the sixth and FINAL document type — reuses the
 policy-schedule-summary slice's own `getByIdWithCustomer()` +
@@ -1051,7 +1051,8 @@ invoice and certificate in the same sitting — the first time item #7's
   do.
 - **Content scope — a flagged decision, confirmed via `AskUserQuestion`
   before building.** `FinanceSection.tsx`'s pre-existing "Billing" block
-  shows Finance staff `commissionDeducted` (the netting figure) and, once
+  shows Finance staff `commissionAmount` (kept beside the figures and never
+  subtracted from them since decision 225) and, once
   collected/remitted, `netRemittance`/the insurer `Remittance` leg — this
   document deliberately EXCLUDES all three. They describe the BROKER's own
   internal economics with the insurer, not what the client is being
